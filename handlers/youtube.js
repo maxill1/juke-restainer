@@ -164,7 +164,7 @@ module.exports = function () {
 
     const downloadPlaylist = function (playlistUrl, path_, onEnd, downloadVideo) {
 
-        ytpl(playlistUrl).then(playlist => {
+        yt.getPlaylist(playlistUrl).then(playlist => {
             console.log("Downloading playlist " + playlist.title + " " + playlist.items.length + " videos");
             //console.logJSON.stringify(playlist));
 
