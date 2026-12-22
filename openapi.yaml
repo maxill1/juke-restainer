@@ -1,0 +1,380 @@
+openapi: 3.0.3
+info:
+  title: Music Library & YouTube Downloader API
+  description: OpenAPI specification generated from Express.js routes for search, library management, and downloads.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+
+tags:
+  - name: Search
+    description: Search tracks, files, artists, albums, and random selection
+  - name: Library
+    description: Music library inspection and maintenance
+  - name: Download
+    description: Start and monitor YouTube downloads
+
+paths:
+  /search/{keyword}:
+    get:
+      tags: [Search]
+      summary: Search by keyword
+      operationId: find
+      parameters:
+        - name: keyword
+          in: path
+          required: true
+          schema:
+            type: string
+          example: rock
+      responses:
+        "200":
+          description: Matching results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /file/{fileName}:
+    get:
+      tags: [Search]
+      summary: Find by file name
+      operationId: findFilename
+      parameters:
+        - name: fileName
+          in: path
+          required: true
+          schema:
+            type: string
+          example: track01.mp3
+      responses:
+        "200":
+          description: Found item or file metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackItem"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /artist/{artist}:
+    get:
+      tags: [Search]
+      summary: Find tracks by artist
+      operationId: findArtist
+      parameters:
+        - name: artist
+          in: path
+          required: true
+          schema:
+            type: string
+          example: Daft Punk
+      responses:
+        "200":
+          description: Tracks by artist
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrackItem"
+
+  /song/{title}:
+    get:
+      tags: [Search]
+      summary: Find tracks by song title
+      operationId: findSongByTitle
+      parameters:
+        - name: title
+          in: path
+          required: true
+          schema:
+            type: string
+          example: Around the World
+      responses:
+        "200":
+          description: Matching tracks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrackItem"
+
+  /title/{title}:
+    get:
+      tags: [Search]
+      summary: Find tracks by title (alias for /song/{title})
+      operationId: findTitle
+      parameters:
+        - name: title
+          in: path
+          required: true
+          schema:
+            type: string
+          example: Around the World
+      responses:
+        "200":
+          description: Matching tracks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrackItem"
+
+  /album/{album}:
+    get:
+      tags: [Search]
+      summary: Find tracks by album
+      operationId: findAlbum
+      parameters:
+        - name: album
+          in: path
+          required: true
+          schema:
+            type: string
+          example: Homework
+      responses:
+        "200":
+          description: Tracks in album
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrackItem"
+
+  /random:
+    get:
+      tags: [Search]
+      summary: Return a random track
+      operationId: randomSingle
+      responses:
+        "200":
+          description: Random track
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackItem"
+
+  /random/{count}:
+    get:
+      tags: [Search]
+      summary: Return N random tracks
+      operationId: randomCount
+      parameters:
+        - name: count
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+          example: 5
+      responses:
+        "200":
+          description: List of random tracks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrackItem"
+
+  /library:
+    get:
+      tags: [Library]
+      summary: Return the entire library
+      operationId: allLibrary
+      responses:
+        "200":
+          description: Library contents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibraryResponse"
+
+  /library/update:
+    get:
+      tags: [Library]
+      summary: Incremental library update
+      operationId: updateLibrary
+      responses:
+        "200":
+          description: Update completed or started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OperationStatus"
+
+  /library/rebuild:
+    get:
+      tags: [Library]
+      summary: Full library rebuild
+      operationId: rebuildLibrary
+      responses:
+        "200":
+          description: Rebuild completed or started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OperationStatus"
+
+  /download/yt:
+    post:
+      tags: [Download]
+      summary: Queue a list of YouTube URLs or IDs for download
+      operationId: downloadYT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DownloadYTRequest"
+            example:
+              list:
+                - https://www.youtube.com/watch?v=dQw4w9WgXcQ
+                - https://www.youtube.com/watch?v=9bZkp7q19f0
+      responses:
+        "202":
+          description: Download queue accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OperationStatus"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /download/status:
+    get:
+      tags: [Download]
+      summary: Get current download status
+      operationId: downloadStatus
+      responses:
+        "200":
+          description: Current download queue status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DownloadStatusResponse"
+
+components:
+  schemas:
+    DownloadYTRequest:
+      type: object
+      required:
+        - list
+      properties:
+        list:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          description: List of YouTube URLs or video IDs to download.
+
+    TrackItem:
+      type: object
+      additionalProperties: true
+      properties:
+        fileName:
+          type: string
+          example: song.mp3
+        title:
+          type: string
+          example: Example Song
+        artist:
+          type: string
+          example: Example Artist
+        album:
+          type: string
+          example: Example Album
+
+    SearchResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrackItem"
+
+    LibraryResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        total:
+          type: integer
+          example: 120
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrackItem"
+
+    OperationStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        message:
+          type: string
+          example: Operation started
+
+    DownloadStatusResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        queue:
+          type: number
+          example: 0
+        downloading:
+          type: number
+          example: 0
+        done:
+          type: number
+          example: 0
+        errors:
+          type: number
+          example: 0
+        lists:
+          type: object
+          properties:
+            queue:
+              type: array
+              items:
+                type: string
+            downloading:
+              type: array
+              items:
+                type: string
+            done:
+              type: array
+              items:
+                type: string
+            errors:
+              type: array
+              items:
+                type: string
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"

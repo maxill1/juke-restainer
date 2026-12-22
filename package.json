@@ -1,33 +1,41 @@
 {
-  "name": "juke-restainer",
-  "version": "1.0.3",
-  "description": "A simple service to search music file on a folder, NAS, etc and expose data (tag, file location, etc) over api",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js -c /opt/temp/docker/JukeRestainer",
-    "lint": "npx eslint .",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "author": "Luca Mazzilli",
-  "license": "Apache-2.0",
-  "dependencies": {
-    "@derhuerst/http-basic": "^8.2.1",
-    "@distube/ytdl-core": "^4.16.4",
-    "@distube/ytpl": "^1.2.1",
-    "chokidar": "^3.5.1",
-    "express": "^5.3.0",
-    "ffmpeg-static": "^4.3.0",
-    "find": "^0.2.9",
-    "lowdb": "^1.0.0",
-    "music-metadata": "^13.6.4",
-    "node-id3": "^0.1.21",
-    "sharp": "^0.35.6"
-  },
-  "devDependencies": {
-    "@eslint/js": "^9.7.0",
-    "eslint": "^9.7.0",
-    "globals": "^15.8.0",
-    "kind-of": ">=6.0.3",
-    "nodemon": "^2.0.13"
-  }
+	"name": "juke-restainer",
+	"version": "1.0.3",
+	"description": "A simple service to search music file on a folder, NAS, etc and expose data (tag, file location, etc) over api",
+	"type": "commonjs",
+	"main": "index.js",
+	"scripts": {
+		"codegen": "openapi-code-generator --input ./openapi.yaml --input-type openapi3 --output ./src/generated --template typescript-express --schema-builder zod-v4",
+		"dev": "tsx watch src/server.ts",
+		"build": "npm run codegen && tsc",
+		"start": "node dist/server.js",
+		"test": "vitest",
+		"check": "npx biome check"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"dependencies": {
+		"@distube/ytdl-core": "^5.2.3",
+		"@nahkies/typescript-express-runtime": "^0.27.0",
+		"body-parser": "^2.4.0",
+		"cors": "^2.8.6",
+		"express": "^5.3.0",
+		"ffmpeg-static": "^4.3.0",
+		"lowdb": "^8.0.3",
+		"music-metadata": "^13.6.5",
+		"node-id3": "^0.1.21",
+		"sharp": "^0.35.6",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@nahkies/openapi-code-generator": "^0.27.0",
+		"@types/express": "^5.0.6",
+		"@types/ffmpeg-static": "^3.0.3",
+		"@types/node": "^26.6.12",
+		"tsx": "^4.23.16",
+		"typescript": "^7.1.2",
+		"vitest": "^5.1.2"
+	}
 }
